@@ -86,6 +86,14 @@ MEKF 全圈估计 RMSE 为 0.1831°，纯陀螺为 23.4714°。TRIAD 在地影�
 
 ![大角度机动](../outputs/figures/stage5_exp2_pd_vs_lqr.png)
 
+### Exp-7　逐轴整定复验
+
+**Exp-2 中 LQR 的优势实质主要来自按惯量分配的逐轴整定，而非控制律结构本身。** 原统一 PD 和标称 LQR 已匹配实际力矩峰值，但三个轴的阻尼与带宽不同。将 PD 的比例增益设为 LQR 姿态增益的两倍，微分增益取其角速度增益后，两者对同一四元数反馈变量给出相同指令。这一等价性依赖于反馈增益块对角解耦。
+
+本轮统一 PD 的调节时间为 38.40 s，逐轴 PD 与标称 LQR 均为 28.40 s，后两者全程指令最大差为 5.29×10⁻¹⁹ N·m。独立扫描中，五个统一 PD 点有四个能找到同时更快、实际力矩平方积分更低的 LQR 点。最慢的统一 PD 点积分最低。扫描允许峰值变化，连线仅表示已测趋势。
+
+单独运行 `python scripts/exp7_fair_tuning.py` 可复现本实验。[推导与完整对照](exp7_fair_tuning_principles.md) · [前沿与时域图](../outputs/exp7_fair_tuning_frontier.png) · [实测 JSON](../outputs/metrics/exp7_fair_tuning.json)
+
 ### Exp-3　地影估计退化与真实脱靶
 
 从同一静止对准姿态出发，无控指向全圈 RMSE 为 135.3405°，闭环 PD 和 LQR 分别为 0.3736°、0.3416°。地影中仅有磁方向更新，估计误差相当于闭环目标偏移。Exp-1 初态不同，只用于比较估计器，不能充当同初态物理指向基线。[原始记录](../outputs/metrics/stage6_exp3_eclipse.json)

@@ -190,3 +190,10 @@ figure:
   size_inches: [10, 6]
   dpi: 320
   font: Microsoft YaHei
+
+# 沿用第五阶段工况、公平门限、标称增益与传感器种子。
+exp7:
+  pd_wn_rad_s: [0.10, 0.13, 0.15, 0.18, 0.22]
+  pd_zeta: 0.707
+  lqr_r: [1.2e+6, 2.0e+6, 2.96e+6, 5.0e+6, 9.0e+6]
+  figure_size_inches: [14, 7]

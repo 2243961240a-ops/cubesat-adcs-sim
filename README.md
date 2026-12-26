@@ -119,6 +119,14 @@ Exp-4 场景 A 的 120 s 主实验与 240 s 理想轮延长核查分别记录。
 
 ![第五阶段大角度机动对比](outputs/figures/stage5_exp2_pd_vs_lqr.png)
 
+### Exp-7　逐轴整定复验
+
+**Exp-2 中 LQR 的优势实质主要来自按惯量分配的逐轴整定，而非控制律结构本身。** 原统一 PD 和标称 LQR 已匹配实际力矩峰值，但三个轴的阻尼与带宽不同。将 PD 的比例增益设为 LQR 姿态增益的两倍，微分增益取其角速度增益后，两者对同一四元数反馈变量给出相同指令。这一等价性依赖于反馈增益块对角解耦。
+
+本轮统一 PD 的调节时间为 38.40 s，逐轴 PD 与标称 LQR 均为 28.40 s，后两者全程指令最大差为 5.29×10⁻¹⁹ N·m。独立扫描中，五个统一 PD 点有四个能找到同时更快、实际力矩平方积分更低的 LQR 点。最慢的统一 PD 点积分最低。扫描允许峰值变化，连线仅表示已测趋势。
+
+单独运行 `python scripts/exp7_fair_tuning.py` 可复现本实验。[推导与完整对照](docs/exp7_fair_tuning_principles.md) · [前沿与时域图](outputs/exp7_fair_tuning_frontier.png) · [实测 JSON](outputs/metrics/exp7_fair_tuning.json)
+
 ## 第四阶段 Exp-1
 
 使用 SciPy 矩阵指数进行 Van Loan 离散化。先运行 `python -m pytest tests/test_mekf_consistency.py -v -s`，确认合成数据及符号负测试全部通过，再运行第四阶段脚本。参数以标称配置的 `mekf`、`stage4`、`sensors` 等节为准。
