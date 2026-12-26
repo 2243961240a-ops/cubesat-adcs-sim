@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import os
 
 import numpy as np
 import pytest
@@ -123,8 +124,19 @@ def test_summary_source_fields():
 
 
 @pytest.mark.slow
-def test_complete_experiment():
-    result = json.loads(ensure(6).read_text(encoding="utf-8"))
+def test_complete_experiment(tmp_path):
+    # 默认不覆写已提交的 outputs/ 产物，仅在显式开启开关时走 ensure(6)。
+    if os.environ.get("ADCS_WRITE_OUTPUTS") == "1":
+        result = json.loads(ensure(6).read_text(encoding="utf-8"))
+    else:
+        submitted = ROOT / "outputs/metrics/stage7_exp6_monte_carlo.json"
+        if submitted.is_file():
+            result = json.loads(submitted.read_text(encoding="utf-8"))
+        else:
+            raw, _ = mc.experiment(CFG)
+            out = tmp_path / "stage7_exp6_monte_carlo.json"
+            out.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            result = json.loads(out.read_text(encoding="utf-8"))
     samples = result["samples"]
     assert result["accepted"] == len(samples) == CFG["stage7"]["n_runs"]
     assert result["attempts"] == len(samples)+result["rejected"]

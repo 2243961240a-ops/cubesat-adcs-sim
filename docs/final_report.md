@@ -8,7 +8,7 @@
 
 ## 1. 任务、物理模型与软件边界
 
-本体系原点取卫星质心，$z_B$ 为长轴。采用标量在前的 Hamilton 单位四元数，$v_I=R_{IB}v_B$。标称主惯量由[标称工况](../outputs/metrics/stage5_exp2_pd_vs_lqr.json)给出，为 $\operatorname{diag}(0.038,0.0365,0.0065)$ kg·m²。以 $\omega$ 表示本体系角速率，飞轮相对自旋角动量为 $h_w$。由惯性系角动量定理和旋转坐标系运输公式得到
+本体系原点取卫星质心，$z_B$ 为长轴。采用标量在前的 Hamilton 单位四元数，$v_I=R_{IB}v_B$。标称主惯量由[标称工况](../outputs/metrics/stage5_exp2_pd_vs_lqr.json)给出，为 $\mathrm{diag}(0.038,0.0365,0.0065)$ kg·m²。以 $\omega$ 表示本体系角速率，飞轮相对自旋角动量为 $h_w$。由惯性系角动量定理和旋转坐标系运输公式得到
 
 $$
 \dot q=\tfrac12q\otimes(0,\omega),\qquad
@@ -34,7 +34,7 @@ $$
 
 $$
 F=\begin{bmatrix}-[\hat\omega]_\times&-I\\0&0\end{bmatrix},\quad
-G=\operatorname{diag}(-I,I),\qquad
+G=\mathrm{diag}(-I,I),\qquad
 H=\begin{bmatrix}[\hat z]_\times&0\end{bmatrix}.
 $$
 
@@ -42,12 +42,12 @@ $$
 
 ## 3. 姿态控制与统计口径
 
-固定惯性目标，令 $q_e=q_d^*\otimes\hat q=(w,v)$，$u=\operatorname{sgn}(w)v$。符号选择抑制四元数双覆盖引起的退绕，恰好半周按正号处理。
+固定惯性目标，令 $q_e=q_d^*\otimes\hat q=(w,v)$ ， $u=\mathrm{sgn}(w)v$ 。符号选择抑制四元数双覆盖引起的退绕，恰好半周按正号处理。
 
 - PD 采用 $\tau_c=-K_pu-K_d\hat\omega$。因 $u\simeq\theta/2$，匹配二阶系统得到 $K_p=2J_0\omega_n^2$ 和 $K_d=2J_0\zeta\omega_n$。
 - LQR 在静止平衡点按 $\dot\theta=\omega,\ J_0\dot\omega=\tau$ 线性化。通过连续代数 Riccati 方程求得 $K$，以 $[2u^T,\hat\omega^T]^T$ 反馈。局部设计不能保证大角度全局最优，故需闭环验证。所有惯量样本都保持标称 $J_0$ 的控制增益。
 
-主误差角定义为 $e=2\operatorname{atan2}(\|v_e\|,|w_e|)$。指向误差用目标和真值计算，估计误差用估计和真值计算。调节时间为进入初始角误差 2% 带并持续至结束的最早时刻。总角非负，超调以首次进带后相对此前最小误差的最大回升表示。实际力矩平方积分是控制代价代理量，单位为 N²·m²·s，不能直接换算为电能。[控制与公平协议](stage5_control_principles.md)
+主误差角定义为 $e=2\mathrm{atan2}(\|v_e\|,|w_e|)$ 。指向误差用目标和真值计算，估计误差用估计和真值计算。调节时间为进入初始角误差 2% 带并持续至结束的最早时刻。总角非负，超调以首次进带后相对此前最小误差的最大回升表示。实际力矩平方积分是控制代价代理量，单位为 N²·m²·s，不能直接换算为电能。[控制与公平协议](stage5_control_principles.md)
 
 ## 4. 六组实验结果
 
@@ -76,7 +76,7 @@ $$
 
 ### Exp-1　缺测时怎样评价估计器
 
-MEKF 全圈估计 RMSE 为 0.1831°，纯陀螺为 23.4714°。TRIAD 在地影时没有解，比较三种方法应限定在 6859 个共同有效时刻。汇总表按该交集评分，未使用零值填补缺测。[原始记录](../outputs/metrics/stage4_exp1_estimation.json)
+MEKF 全圈估计 RMSE 为 0.1831°，纯陀螺为 23.4714°。TRIAD 在地影时没有解，比较三种方法应限定在 6859 个共同有效时刻。汇总表按该交集评分，未使用零值填补缺测。**注意：Exp-1 是在滤波器噪声参数与仿真真值配置一致、参考磁场与仿真磁场无模型误差的理想条件下测得的。**[原始记录](../outputs/metrics/stage4_exp1_estimation.json)
 
 ![估计对比](../outputs/figures/stage4_exp1_estimation.png)
 
@@ -131,5 +131,5 @@ MEKF 全圈估计 RMSE 为 0.1831°，纯陀螺为 23.4714°。TRIAD 在地影�
 
 - 环境采用圆轨道、圆柱地影、低阶地磁与等效周期扰动。可引入高阶地磁和实际轨道数据，检验方向几何的敏感性。
 - 理想轮没有速度边界，控制代价没有电机效率与热约束。后续可结合实测轮特性、功耗和磁卸载进行硬件在环验证。
-- 只在标称机动下匹配实际峰值，鲁棒性样本不逐次重新整定。随机种子随样本变化，分布同时含惯量与测量噪声影响。可独立做固定噪声的惯量敏感性分析。
+- 只在标称机动下匹配实际峰值，鲁棒性样本不逐次重新整定。Exp-6 仅扰动惯量张量（样本间另重新抽取传感器随机种子以更换噪声实现），未扰动初始姿态、目标姿态与传感器噪声统计参数。可独立做固定噪声的纯惯量敏感性分析。
 - 软件仿真结果不能替代飞行鉴定。复现命令见 [README](../README.md)。复现后应核对[可追溯汇总](../outputs/metrics/summary_all_experiments.md)与实验设置。
