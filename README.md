@@ -26,7 +26,7 @@
 | Exp-1 估计对比 | 共同有效 6859 拍估计 RMSE | MEKF 0.14433 ，纯陀螺 23.0646 ，TRIAD 2.75982 | ° | [JSON](outputs/metrics/stage4_exp1_estimation.json) |
 | Exp-2 标称机动 | 2% 调节时间 / 最大回升 | PD 38.4 / 2.64044 ，LQR 28.4 / 0.505578 | s / ° | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
 | Exp-2 标称机动 | 实际力矩平方积分 | PD 1.55289e-06 ，LQR 1.16339e-06 | N²·m²·s | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
-| **Exp-7 公平整定** | 逐轴对齐 PD vs 标称 LQR 调节时间 | **两者均为 28.40** （指令最大差 5.29×10⁻¹⁹ N·m） | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| **Exp-7 等价性验证** | 逐轴对齐 PD vs 标称 LQR 调节时间 | **两者均为 28.40** （代数等价，轨迹重合属必然结果） | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
 | Exp-3 整圈地影 | 地影指向 RMSE / 出影恢复 | PD 0.473974 / 11 ，LQR 0.4568 / 12.1 | ° / s | [JSON](outputs/metrics/stage6_exp3_eclipse.json) |
 | Exp-4 飞轮饱和 | 场景 A / B 首次触顶 | 4.9 / 570 | s | [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) |
 | Exp-4 飞轮饱和 | 场景 A 触顶后指向 RMSE | 有限轮 99.6068 ，理想轮 14.3293 | ° | [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) |
@@ -37,7 +37,7 @@
 | Exp-6 蒙特卡洛 | 调节时间均值 ± 样本标准差（最大值） | PD 38.307 ± 4.60392（43.55），LQR 31.924 ± 6.29449（48.8） | s | [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) |
 | Exp-6 蒙特卡洛 | 最大回升 P95 / 稳态 RMSE P95 | PD 4.41852 / 0.229357 ，LQR 0.686217 / 0.242537 | ° | [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) |
 
-> **关键修正结论（Exp-7）**：Exp-2 中标称 LQR 优于统一整定 PD，实质主要来自按惯量分配的逐轴整定，而非控制律结构本身。将 PD 按 LQR 逐轴等效 $\omega_n$ 、 $\zeta$ 整定后，两者在全部仿真时刻的误差角最大差仅为 $1.9083\times10^{-14}$ °。
+> **口径统一与等价性说明（Exp-7）**：Exp-2、Exp-3、Exp-5 与 Exp-6 均对比「统一整定 PD（三轴同 $\omega_n=0.15$ rad/s、 $\zeta=0.707$ ）」与「逐轴整定 LQR（对角权重按惯量自然形成逐轴带宽与阻尼）」。Exp-7 对对角惯量与对角 $Q$ 、 $R$ 做了**代数等价性验证**：此时 LQR 反馈增益与逐轴整定 PD 代数相等（ $K_p=2K_\theta$ 、 $K_d=K_\omega$ ），闭环轨迹在浮点精度内重合属必然结果（浮点舍入残差不再作为实验发现强调）。因此，上述各组中出现的调节时间与回升差异应归结为**统一整定 vs 逐轴整定**的区别，而非控制律结构本身；在 Exp-6 惯量扰动下，逐轴整定（LQR）虽然平均调节时间更短（31.924 s vs 38.307 s）、最大回升更小，但其调节时间最大值（48.8 s）与样本标准差（6.29449 s）均大于统一整定（PD，43.55 s、4.60392 s），尾部风险更高。
 
 > **实验前提诚实标注**：
 > 1. Exp-1 的 `0.14433°`（约 `0.144°`）是在**滤波器噪声参数与仿真配置一致、参考磁场无模型误差的理想条件**下测得的；
@@ -64,11 +64,11 @@ python -m pytest -o addopts=-ra -v
 python scripts/run_all.py
 python scripts/run_all.py --force
 
-# 单独运行 Exp-7 公平整定对比与前沿曲线
+# 单独运行 Exp-7 等价性验证与参数权衡扫描
 python scripts/exp7_fair_tuning.py
 ```
 
-慢测默认只读校验已提交的 Exp-6 结果或写入临时目录 `tmp_path`（其余慢测仅写入 `.simulation_cache/`），不会覆写 `outputs/`；若确需由慢测触发重新生成 Exp-6 产物，请显式设置环境变量 `ADCS_WRITE_OUTPUTS=1`。
+慢测 `test_monte_carlo.py::test_complete_experiment` 会真重算完整 50 组 Exp-6 并写入临时目录 `tmp_path`，再与已提交的 JSON 基线按容差逐项比对（其余慢测仅写入 `.simulation_cache/`），默认不修改 `outputs/`。
 
 ## 实验列表
 
@@ -82,7 +82,7 @@ python scripts/exp7_fair_tuning.py
 | Exp-4 | 反作用轮饱和双场景（消旋 / 常值外扰） | `scripts/stage6_exp4_rw_saturation.py` | [图](outputs/figures/stage6_exp4_rw_saturation.png) · [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) | [文档](docs/stage6_special_experiments_principles.md) |
 | Exp-5 | 外扰倍率（1× / 5× / 10×）与动量斜率 | `scripts/stage6_exp5_disturbance.py` | [图](outputs/figures/stage6_exp5_disturbance.png) · [JSON](outputs/metrics/stage6_exp5_disturbance.json) | [文档](docs/stage6_special_experiments_principles.md) |
 | Exp-6 | 满惯量张量配对蒙特卡洛（50 组有效） | `scripts/stage7_exp6_monte_carlo.py` | [包络](outputs/exp6_monte_carlo_envelope.png) · [分布](outputs/exp6_metrics_distribution.png) · [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) | [报告](docs/final_report.md) |
-| Exp-7 | 逐轴对齐 PD vs LQR 与 5×5 前沿扫描 | `scripts/exp7_fair_tuning.py` | [图](outputs/exp7_fair_tuning_frontier.png) · [JSON](outputs/metrics/exp7_fair_tuning.json) | [文档](docs/exp7_fair_tuning_principles.md) |
+| Exp-7 | 等价性验证（逐轴对齐 PD vs LQR）与 5×5 参数权衡扫描 | `scripts/exp7_fair_tuning.py` | [图](outputs/exp7_fair_tuning_frontier.png) · [JSON](outputs/metrics/exp7_fair_tuning.json) | [文档](docs/exp7_fair_tuning_principles.md) |
 
 ### 基础验证脚本
 
@@ -96,9 +96,9 @@ python scripts/exp7_fair_tuning.py
 
 ![Exp-1 姿态估计对比](outputs/figures/stage4_exp1_estimation.png)
 
-**Exp-7 逐轴整定前沿曲线与时域重合对照**
+**Exp-7 参数权衡扫描与等价性验证**
 
-![Exp-7 前沿曲线与时域重合对照](outputs/exp7_fair_tuning_frontier.png)
+![Exp-7 参数权衡扫描与等价性验证](outputs/exp7_fair_tuning_frontier.png)
 
 **Exp-6 蒙特卡洛姿态误差分位包络**
 
@@ -106,10 +106,10 @@ python scripts/exp7_fair_tuning.py
 
 ## 局限
 
-1. **理想化环境与估计假设**：圆轨道、圆柱地影、低阶倾斜偶极子地磁及等效周期外扰均经过简化；Exp-1 与闭环仿真未注入参考磁场误差与滤波器噪声参数失配。
-2. **目标姿态**：采用惯性系常值四元数指向，未实现实时对地（LVLH）轨道系追踪机动。
-3. **执行器与能量模型**：未建模磁力矩器卸载闭环、电机功耗/热约束及结构柔性模态；Exp-5 的卸载周期仅作局部线性外推；Exp-4 的理想轮仅用于对照所需角动量容量。
-4. **控制与蒙特卡洛边界**：Exp-7 证明解耦对角惯量下 LQR 与逐轴 PD 代数等价，未覆盖强交叉耦合增益；Exp-6 未扰动初始姿态、目标姿态和传感器噪声统计参数，且软件仿真不可替代飞行鉴定。
+1. **矢量观测噪声与估计假设**：太阳与磁场单位矢量更新使用各向同性噪声协方差 $N=\sigma^2 I_3$ （避免三维创新协方差径向奇异），而真实单位矢量受单位模约束、切平面噪声协方差秩为 2；Exp-1 与闭环仿真均假定滤波器噪声参数与仿真配置一致、参考磁场无模型误差。
+2. **简化环境与外扰模型**：采用圆轨道、圆柱地影与低阶倾斜偶极子地磁；除重力梯度与剩磁外，其余非保守外扰仅以轨频等效周期项近似，无独立的气动与太阳光压物理模型。
+3. **目标姿态与执行器模型**：目标姿态为惯性系常值四元数，无轨道系对地（LVLH）指向跟踪，也无磁力矩器卸载闭环；未建模电机功耗、热约束与结构柔性模态；Exp-5 卸载周期仅作局部线性外推；Exp-4 理想轮仅用于对照所需角动量容量。
+4. **控制与蒙特卡洛边界**：Exp-7 的代数等价性限于对角惯量与对角 $Q$ 、 $R$ （未覆盖强交叉耦合增益）；Exp-6 仅扰动惯量张量（样本间另重抽传感器随机种子），未扰动初始姿态、目标姿态与传感器噪声统计参数，且软件仿真不可替代飞行鉴定。
 
 ## 开源许可与参考边界
 
@@ -117,6 +117,6 @@ python scripts/exp7_fair_tuning.py
 - 架构分层思路参考 Niclas Scheuer 的 [Generalized_ADCS](https://github.com/nscheuer/Generalized_ADCS)（[MIT License](https://github.com/nscheuer/Generalized_ADCS/blob/main/LICENSE)，Copyright (c) 2026 Niclas Scheuer），未引入其源码。
 - 本项目未引用、复制或改写 rumble20/ADCS-Cubesat-simulation（GPL-3.0）的任何代码；与之在工程和实验设计上的四点主要差异为：
   1. 独立实现模块化 Python 包、YAML 工况管理与多速率自动化测试，静态与运行期双重强制真值隔离；
-  2. 同时对比 MEKF、纯陀螺与逐拍 TRIAD，并在同峰值协议及逐轴对齐前沿（Exp-7）下区分控制律与整定差异；
+  2. 同时对比 MEKF、纯陀螺与逐拍 TRIAD，并在同峰值协议及逐轴等价性验证与参数权衡扫描（Exp-7）下区分控制律与整定差异；
   3. 建模飞轮一阶滞后、动量门控与跨步冲量修正，以双触发场景及多倍率外扰区分容量边界与控制刚度；
   4. 在含非对角惯量积的张量扰动下执行同样本配对蒙特卡洛，记录物理有效性拒绝次数与分位包络。

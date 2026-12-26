@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
-import os
 
 import numpy as np
 import pytest
@@ -16,7 +15,7 @@ from cubesat_adcs.environment.disturbances import torques_b
 from cubesat_adcs.math_utils.quaternion import exp_map, to_matrix
 from cubesat_adcs.sim import monte_carlo as mc
 from cubesat_adcs.types import TrueState
-from scripts.experiment_cache import ROOT, ensure
+from scripts.experiment_cache import ROOT
 from scripts.run_all import summarize, format_table
 
 CFG = load_config(ROOT/"configs/nominal_3u.yaml")
@@ -125,18 +124,18 @@ def test_summary_source_fields():
 
 @pytest.mark.slow
 def test_complete_experiment(tmp_path):
-    # 默认不覆写已提交的 outputs/ 产物，仅在显式开启开关时走 ensure(6)。
-    if os.environ.get("ADCS_WRITE_OUTPUTS") == "1":
-        result = json.loads(ensure(6).read_text(encoding="utf-8"))
-    else:
-        submitted = ROOT / "outputs/metrics/stage7_exp6_monte_carlo.json"
-        if submitted.is_file():
-            result = json.loads(submitted.read_text(encoding="utf-8"))
-        else:
-            raw, _ = mc.experiment(CFG)
-            out = tmp_path / "stage7_exp6_monte_carlo.json"
-            out.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
-            result = json.loads(out.read_text(encoding="utf-8"))
+    # 始终真重算完整 Exp-6 并写入临时目录，绝不修改 outputs/，也不只读已提交文件自证。
+    raw, _ = mc.experiment(CFG)
+    for row in raw["samples"]:
+        for key in ("pd", "lqr"):
+            row[key]["success"] = bool(row[key]["success"])
+    for values in raw["methods"].values():
+        values["success_count"] = int(values["success_count"])
+        values["success_percent"] = float(values["success_percent"])
+    out = tmp_path / "stage7_exp6_monte_carlo.json"
+    out.write_text(json.dumps(raw, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+    result = json.loads(out.read_text(encoding="utf-8"))
+
     samples = result["samples"]
     assert result["accepted"] == len(samples) == CFG["stage7"]["n_runs"]
     assert result["attempts"] == len(samples)+result["rejected"]
@@ -148,3 +147,39 @@ def test_complete_experiment(tmp_path):
         assert method["success_count"] == sum(x[key]["success"] for x in samples)
         for metric in ("settling_s", "overshoot_deg", "steady_rmse_deg"):
             assert method[metric] == mc.stats([x[key] for x in samples], metric)
+
+    # 与已提交基线 JSON 按容差逐项比对。
+    submitted_path = ROOT / "outputs/metrics/stage7_exp6_monte_carlo.json"
+    assert submitted_path.is_file()
+    submitted = json.loads(submitted_path.read_text(encoding="utf-8"))
+    for field in ("accepted", "rejected", "attempts"):
+        assert result[field] == submitted[field]
+    np.testing.assert_allclose(result["time_s"], submitted["time_s"], rtol=1e-6, atol=1e-8)
+    assert len(result["samples"]) == len(submitted["samples"])
+    for got, exp in zip(result["samples"], submitted["samples"]):
+        assert got["index"] == exp["index"]
+        assert got["seeds"] == exp["seeds"]
+        np.testing.assert_allclose(got["inertia_kg_m2"], exp["inertia_kg_m2"], rtol=1e-6, atol=1e-8)
+        np.testing.assert_allclose(got["eigenvalues_kg_m2"], exp["eigenvalues_kg_m2"], rtol=1e-6, atol=1e-8)
+        for key in ("pd", "lqr"):
+            assert got[key]["success"] == exp[key]["success"]
+            for metric in ("settling_s", "overshoot_deg", "steady_rmse_deg"):
+                gv, ev = got[key][metric], exp[key][metric]
+                if ev is None:
+                    assert gv is None
+                else:
+                    assert gv is not None
+                    np.testing.assert_allclose(gv, ev, rtol=1e-6, atol=1e-8)
+    for key in ("pd", "lqr"):
+        gm, em = result["methods"][key], submitted["methods"][key]
+        assert gm["success_count"] == em["success_count"]
+        for pct in ("p05", "p50", "p95"):
+            np.testing.assert_allclose(gm["envelope_deg"][pct], em["envelope_deg"][pct], rtol=1e-6, atol=1e-8)
+        for metric in ("settling_s", "overshoot_deg", "steady_rmse_deg"):
+            for stat_key in ("mean", "std", "median", "p95", "maximum"):
+                gv, ev = gm[metric][stat_key], em[metric][stat_key]
+                if ev is None:
+                    assert gv is None
+                else:
+                    assert gv is not None
+                    np.testing.assert_allclose(gv, ev, rtol=1e-6, atol=1e-8)
