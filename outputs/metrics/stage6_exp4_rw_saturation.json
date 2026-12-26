@@ -1,0 +1,429 @@
+{
+  "analytic": {
+    "critical_rate_deg_s": [
+      8.59436692696235,
+      8.947560088344364,
+      50.24399126531835
+    ],
+    "initial_a_mn_m_s": [
+      7.958701389094142,
+      -6.370451769779302,
+      0.567232006898157
+    ],
+    "ratios_a": [
+      1.3962634015954636,
+      1.1176231175051408,
+      0.09951438717511527
+    ],
+    "minimum_s": 2.85,
+    "scene_a_lower_bound_s": [
+      2.85,
+      2.85,
+      null
+    ],
+    "scene_b_ideal_balance_s": [
+      570.0,
+      null,
+      null
+    ]
+  },
+  "settings": {
+    "scene_a": {
+      "duration_s": 120.0,
+      "initial_omega_deg_s": [
+        12.0,
+        -10.0,
+        5.0
+      ],
+      "disturbance_scale": 0.0
+    },
+    "scene_b": {
+      "duration_s": 900.0,
+      "disturbance_scale": 0.0,
+      "constant_disturbance_b_n_m": [
+        1e-05,
+        0.0,
+        0.0
+      ]
+    },
+    "steady_window_s": 20.0,
+    "ideal_limit_deg": 2.0,
+    "ideal_a_check_s": 240.0,
+    "detumble_rate_fraction": 0.02,
+    "figure_size_inches": [
+      15,
+      12
+    ]
+  },
+  "common": {
+    "initial_euler_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_omega_deg_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_momentum_n_m_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_raw_n_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "target_q_ib": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "wheel": {
+    "max_torque_n_m": 0.002,
+    "max_momentum_n_m_s": 0.0057,
+    "max_speed_rpm": 6000.0,
+    "first_order_time_const_s": 0.15
+  },
+  "pd": {
+    "wn_rad_s": 0.15,
+    "zeta": 0.707
+  },
+  "sensors": {
+    "gyro": {
+      "dt_s": 0.1,
+      "seed": 301,
+      "arw_deg_sqrt_hr": 0.34,
+      "rrw_rad_s_3_2": 1e-06,
+      "initial_bias_deg_s": [
+        0.05,
+        -0.04,
+        0.06
+      ]
+    },
+    "magnetometer": {
+      "dt_s": 0.5,
+      "seed": 302,
+      "sigma_deg": 1.0
+    },
+    "sun_sensor": {
+      "dt_s": 0.5,
+      "seed": 303,
+      "sigma_deg": 0.2
+    }
+  },
+  "scene_a": {
+    "first_real_cap_s": 4.9,
+    "measured_minus_reference_s": [
+      2.0500000000000003,
+      2.2000000000000006,
+      null
+    ],
+    "real": {
+      "first_cap_s": [
+        4.9,
+        5.050000000000001,
+        null
+      ],
+      "first_nominal_crossing_s": [
+        4.9,
+        5.050000000000001,
+        null
+      ],
+      "peak_rpm": [
+        6000.0,
+        6000.0,
+        5261.963227545934
+      ],
+      "peak_abs_h_n_m_s": [
+        0.0057,
+        0.0057,
+        0.004998865066168638
+      ],
+      "torque_clip": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "momentum_gate": {
+        "per_axis_s": [
+          92.5,
+          89.80000000000001,
+          0.0
+        ],
+        "any_axis_s": 92.5
+      },
+      "saturation_union": {
+        "per_axis_s": [
+          92.5,
+          89.80000000000001,
+          0.0
+        ],
+        "any_axis_s": 92.5
+      },
+      "above_rated_command": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "before": {
+        "rmse_deg": 31.517424127135865,
+        "mean_deg": 28.508792861689262,
+        "peak_deg": 45.85574795324621
+      },
+      "after": {
+        "rmse_deg": 99.60676085947293,
+        "mean_deg": 88.09807785735312,
+        "peak_deg": 179.92691395871267
+      },
+      "tail": {
+        "rmse_deg": 105.94530559706172,
+        "mean_deg": 105.25747412602074,
+        "peak_deg": 124.12586190167889
+      },
+      "final_angle_deg": 124.12586190167889,
+      "final_rate_deg_s": 1.515541973120136
+    },
+    "ideal": {
+      "first_cap_s": [
+        null,
+        null,
+        null
+      ],
+      "first_nominal_crossing_s": [
+        4.9,
+        5.050000000000001,
+        null
+      ],
+      "peak_rpm": [
+        9446.223196338196,
+        8940.23206281962,
+        864.5493399351136
+      ],
+      "peak_abs_h_n_m_s": [
+        0.008973912036521287,
+        0.008493220459678638,
+        0.0008213218729383578
+      ],
+      "torque_clip": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "momentum_gate": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "saturation_union": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "above_rated_command": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "before": {
+        "rmse_deg": 31.517424127135865,
+        "mean_deg": 28.508792861689262,
+        "peak_deg": 45.85574795324621
+      },
+      "after": {
+        "rmse_deg": 14.329294842153885,
+        "mean_deg": 7.504280815201697,
+        "peak_deg": 49.275875325788405
+      },
+      "tail": {
+        "rmse_deg": 2.037235905345015,
+        "mean_deg": 2.0330686840033976,
+        "peak_deg": 2.1963676235866156
+      },
+      "final_angle_deg": 2.1963676235866156,
+      "final_rate_deg_s": 0.035984141715438726
+    },
+    "ideal_extended_check": {
+      "duration_s": 240.0,
+      "last_window": {
+        "rmse_deg": 0.8829538882730892,
+        "mean_deg": 0.8822542767405869,
+        "peak_deg": 0.9298839072664219
+      },
+      "main_window_passed": false,
+      "settled_s": 138.75
+    }
+  },
+  "scene_b": {
+    "first_real_cap_s": 570.0,
+    "measured_minus_reference_s": [
+      0.0,
+      null,
+      null
+    ],
+    "real": {
+      "first_cap_s": [
+        570.0,
+        787.4000000000001,
+        null
+      ],
+      "first_nominal_crossing_s": [
+        570.0,
+        787.4000000000001,
+        null
+      ],
+      "peak_rpm": [
+        6000.0,
+        6000.0,
+        5278.181902885283
+      ],
+      "peak_abs_h_n_m_s": [
+        0.0057,
+        0.0057,
+        0.00501427280774102
+      ],
+      "torque_clip": {
+        "per_axis_s": [
+          7.4,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 7.4
+      },
+      "momentum_gate": {
+        "per_axis_s": [
+          305.05,
+          68.75,
+          0.0
+        ],
+        "any_axis_s": 305.05
+      },
+      "saturation_union": {
+        "per_axis_s": [
+          305.05,
+          68.75,
+          0.0
+        ],
+        "any_axis_s": 305.05
+      },
+      "above_rated_command": {
+        "per_axis_s": [
+          7.4,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 7.4
+      },
+      "before": {
+        "rmse_deg": 0.7322818745235136,
+        "mean_deg": 0.7050973850339572,
+        "peak_deg": 1.5207240348416273
+      },
+      "after": {
+        "rmse_deg": 80.29600947518027,
+        "mean_deg": 68.08430697148818,
+        "peak_deg": 179.94496901007417
+      },
+      "tail": {
+        "rmse_deg": 72.0790077514296,
+        "mean_deg": 72.03753268273445,
+        "peak_deg": 77.24432622740208
+      },
+      "final_angle_deg": 77.24432622740208,
+      "final_rate_deg_s": 0.8712433181252043
+    },
+    "ideal": {
+      "first_cap_s": [
+        null,
+        null,
+        null
+      ],
+      "first_nominal_crossing_s": [
+        570.0,
+        null,
+        null
+      ],
+      "peak_rpm": [
+        9475.753828794379,
+        26.16234589902499,
+        9.811027198029691
+      ],
+      "peak_abs_h_n_m_s": [
+        0.009001966137354659,
+        2.485422860407374e-05,
+        9.320475838128207e-06
+      ],
+      "torque_clip": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "momentum_gate": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "saturation_union": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "above_rated_command": {
+        "per_axis_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "any_axis_s": 0.0
+      },
+      "before": {
+        "rmse_deg": 0.7322818745235136,
+        "mean_deg": 0.7050973850339572,
+        "peak_deg": 1.5207240348416273
+      },
+      "after": {
+        "rmse_deg": 1.0590551529445873,
+        "mean_deg": 1.0454523909244948,
+        "peak_deg": 1.3523525095253173
+      },
+      "tail": {
+        "rmse_deg": 0.9858483126266819,
+        "mean_deg": 0.9855699415382856,
+        "peak_deg": 1.007062737418314
+      },
+      "final_angle_deg": 0.9958902253860212,
+      "final_rate_deg_s": 0.003947067570471726
+    }
+  }
+}

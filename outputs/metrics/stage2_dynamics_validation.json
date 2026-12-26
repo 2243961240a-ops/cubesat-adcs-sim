@@ -1,0 +1,106 @@
+{
+  "settings": {
+    "spacecraft": {
+      "mass_kg": 3.6,
+      "dimensions_m": [
+        0.1,
+        0.1,
+        0.34
+      ],
+      "inertia_diag_kg_m2": [
+        0.038,
+        0.0365,
+        0.0065
+      ]
+    },
+    "reaction_wheel": {
+      "max_torque_n_m": 0.002,
+      "max_momentum_n_m_s": 0.0057,
+      "max_speed_rpm": 6000.0,
+      "first_order_time_const_s": 0.15
+    },
+    "stage2": {
+      "step_s": 0.02,
+      "free_duration_s": 120.0,
+      "initial_rotvec_rad": [
+        0.3,
+        -0.2,
+        0.4
+      ],
+      "initial_rate_deg_s": [
+        8.0,
+        -5.0,
+        12.0
+      ],
+      "exchange_duration_s": 10.0,
+      "reverse_at_s": 4.0,
+      "body_command_n_m": [
+        0.003,
+        -0.0025,
+        0.0007
+      ],
+      "axis_torque_n_m": 0.0001,
+      "axis_duration_s": 2.0,
+      "response_duration_s": 1.0,
+      "response_step_s": 0.005,
+      "drift_limit": 1e-08,
+      "rate_tolerance_rad_s": 1e-12,
+      "response_tolerance_fraction": 1e-07,
+      "figure_size_inches": [
+        12,
+        8
+      ]
+    }
+  },
+  "free_tumble": {
+    "initial_H_I_n_m_s": [
+      0.005915011015735298,
+      -0.0013728503292377231,
+      0.0018106370271271383
+    ],
+    "max_abs_component_drift_n_m_s": [
+      1.4677495330239765e-14,
+      3.0543059401089145e-14,
+      3.4513190916296566e-14
+    ],
+    "max_relative_vector_drift": 6.373036734913253e-12,
+    "max_relative_norm_drift": 6.392515225025943e-14,
+    "max_quaternion_norm_error": 2.220446049250313e-16,
+    "steps": 6000,
+    "initial_energy_j": 0.000651957432698503,
+    "max_relative_energy_drift": 1.5665416103226678e-13
+  },
+  "wheel_exchange": {
+    "initial_H_I_n_m_s": [
+      0.005915011015735298,
+      -0.0013728503292377231,
+      0.0018106370271271383
+    ],
+    "max_abs_component_drift_n_m_s": [
+      2.633031813414899e-12,
+      2.2174772868616133e-12,
+      1.0825453164095555e-11
+    ],
+    "max_relative_vector_drift": 1.785821191262313e-09,
+    "max_relative_norm_drift": 6.049482181044895e-11,
+    "max_quaternion_norm_error": 2.220446049250313e-16,
+    "steps": 500,
+    "blocked_samples_per_axis": [
+      58,
+      58,
+      0
+    ],
+    "peak_abs_momentum_n_m_s": [
+      0.0057,
+      0.0057,
+      0.002727182193409272
+    ]
+  },
+  "max_axis_rate_error_rad_s": [
+    8.604228440844963e-16,
+    3.608224830031759e-16,
+    6.661338147750939e-16
+  ],
+  "max_step_error_n_m": 7.782833839203862e-12,
+  "max_step_error_fraction": 3.891416919601931e-09
+}

@@ -1,0 +1,192 @@
+# 质心主轴顺序为 x_B、y_B、z_B，长轴为 z_B。
+spacecraft:
+  mass_kg: 3.6
+  dimensions_m: [0.10, 0.10, 0.34]
+  inertia_diag_kg_m2: [0.0380, 0.0365, 0.0065]
+
+reaction_wheel:
+  max_torque_n_m: 2.0e-3
+  max_momentum_n_m_s: 5.7e-3
+  max_speed_rpm: 6000.0
+  first_order_time_const_s: 0.15
+
+stage2:
+  step_s: 0.02
+  free_duration_s: 120.0
+  initial_rotvec_rad: [0.3, -0.2, 0.4]
+  initial_rate_deg_s: [8.0, -5.0, 12.0]
+  exchange_duration_s: 10.0
+  reverse_at_s: 4.0
+  body_command_n_m: [0.003, -0.0025, 0.0007]
+  axis_torque_n_m: 0.0001
+  axis_duration_s: 2.0
+  response_duration_s: 1.0
+  response_step_s: 0.005
+  drift_limit: 1.0e-8
+  rate_tolerance_rad_s: 1.0e-12
+  response_tolerance_fraction: 1.0e-7
+  figure_size_inches: [12, 8]
+
+simulation:
+  dt_sim_s: 0.05
+
+orbit:
+  earth_radius_m: 6378100.0
+  altitude_m: 500000.0
+  mu_m3_s2: 3.986004418e+14
+  inclination_deg: 97.4
+  raan_deg: 0.0
+  initial_phase_deg: 0.0
+  sun_i: [1.0, 0.0, 0.0]
+
+magnetic:
+  mu0_over_4pi: 1.0e-7
+  moment_a_m2: 7.94e+22
+  tilt_deg: 11.5
+  longitude_deg: 0.0
+  earth_rate_rad_s: 7.292115e-5
+
+disturbances:
+  residual_a_m2: [0.03, -0.02, 0.02]
+  periodic_amplitude_n_m: 2.0e-7
+  phase_deg: 0.0
+  scale: 1.0
+
+sensors:
+  gyro:
+    dt_s: 0.1
+    seed: 301
+    arw_deg_sqrt_hr: 0.34
+    rrw_rad_s_3_2: 1.0e-6
+    initial_bias_deg_s: [0.05, -0.04, 0.06]
+  magnetometer:
+    dt_s: 0.5
+    seed: 302
+    sigma_deg: 1.0
+  sun_sensor:
+    dt_s: 0.5
+    seed: 303
+    sigma_deg: 0.2
+
+triad:
+  min_angle_deg: 5.0
+
+stage3:
+  fixed_rotvec_rad: [0.4, -0.7, 0.2]
+  attitude_seed: 304
+  random_attitudes: 128
+  statistics_samples: 100000
+  figure_size_inches: [14, 10]
+
+mekf:
+  initial_bias_deg_s: [0., 0., 0.]
+  attitude_std_deg: [15., 15., 15.]
+  bias_std_deg_s: [0.1, 0.1, 0.1]
+
+stage4:
+  duration_s: 5677.0
+  initial_euler_deg: [20., -15., 30.]
+  initial_omega_deg_s: [0.5, -0.3, 0.8]
+  steady_window_s: 300.0
+  recovery_threshold_deg: 1.0
+  recovery_hold_s: 10.0
+  bias_zoom_s: 60.0
+  figure_size_inches: [15, 13]
+  synthetic:
+    # 门禁直接复用 sensors 下的三组独立种子。
+    duration_s: 300.0
+    steady_window_s: 60.0
+    initial_error_deg: 15.0
+    error_axis: [1., -2., 3.]
+    omega_deg_s: [1., -0.6, 0.8]
+    fixed_bias_deg_s: [0.05, -0.04, 0.06]
+    magnetic_i: [0.2, 0.5, 0.84]
+    convergence_deadline_s: 10.0
+    attitude_limit_deg: 1.0
+    bias_limit_deg_s: 0.003
+
+stage5:
+  duration_s: 200.0
+  initial_euler_deg: [45.0, -30.0, 60.0]
+  initial_omega_deg_s: [0., 0., 0.]
+  initial_momentum_n_m_s: [0., 0., 0.]
+  initial_raw_n_m: [0., 0., 0.]
+  target_q_ib: [1., 0., 0., 0.]
+  control_dt_s: 0.1
+  pd:
+    wn_rad_s: 0.15
+    zeta: 0.707
+  lqr:
+    q_diag: [1., 1., 1., 20., 20., 20.]
+    initial_r_diag: [1.0e+5, 1.0e+5, 1.0e+5]
+    r_diag: [2.96e+6, 2.96e+6, 2.96e+6]
+    pole_limit_rad_s: 1.0
+  fairness:
+    protocol: peak_actual_body_torque_l2
+    max_relative_gap: 0.05
+  settling_fraction: 0.02
+  detail_window_s: [20., 45.]
+  detail_band_multiple: 3.0
+  steady_window_s: 30.0
+  figure_size_inches: [15, 13]
+
+stage6:
+  common:
+    initial_euler_deg: [0., 0., 0.]
+    initial_omega_deg_s: [0., 0., 0.]
+    initial_momentum_n_m_s: [0., 0., 0.]
+    initial_raw_n_m: [0., 0., 0.]
+    target_q_ib: [1., 0., 0., 0.]
+  exp3:
+    duration_s: 5677.0
+    disturbance_scale: 1.0
+    recovery_threshold_deg: 0.5
+    recovery_hold_s: 10.0
+    eclipse_peak_limit_deg: 5.0
+    figure_size_inches: [15, 13]
+  exp4:
+    scene_a:
+      duration_s: 120.0
+      initial_omega_deg_s: [12., -10., 5.]
+      disturbance_scale: 0.0
+    scene_b:
+      duration_s: 900.0
+      disturbance_scale: 0.0
+      constant_disturbance_b_n_m: [1.0e-5, 0., 0.]
+    steady_window_s: 20.0
+    ideal_limit_deg: 2.0
+    ideal_a_check_s: 240.0
+    detumble_rate_fraction: 0.02
+    figure_size_inches: [15, 12]
+  exp5:
+    duration_s: 300.0
+    disturbance_multipliers: [1., 5., 10.]
+    steady_start_s: 100.0
+    figure_size_inches: [15, 10]
+
+stage7:
+  seed: 606
+  n_runs: 50
+  principal_inertia_rel_range: 0.15
+  off_diagonal_rel_range: 0.05
+  workers: 4
+  # 工况、2% 阈值及末 30 s 窗口直接复用 stage5。
+  smoke_duration_s: 0.5
+  figure_size_inches: [14, 8]
+
+convergence:
+  duration_s: 4.0
+  steps_s: [0.2, 0.1, 0.05, 0.025, 0.0125]
+  decay_rate_per_s: 0.7
+  decay_initial: 1.0
+  oscillator_rad_s: 1.0
+  oscillator_amplitude: 1.0
+  initial_rotvec_rad: [0.2, -0.3, 0.1]
+  body_rate_rad_s: [0.8, 1.2, -0.6]
+  order_range: [3.8, 4.2]
+  tolerance: 1.0e-12
+
+figure:
+  size_inches: [10, 6]
+  dpi: 320
+  font: Microsoft YaHei

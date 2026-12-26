@@ -1,0 +1,32 @@
+# Exp-1 ~ Exp-6 实验场景覆盖参数（严格对齐技术方案 v1.1 第四章）
+
+exp1_estimation:
+  description: "完整单圈含地影的 MEKF、纯陀螺与逐拍 TRIAD 对比"
+  # 实验参数和各传感器种子统一读取标称配置。
+  config: nominal_3u.yaml
+  section: stage4
+
+exp2_pd_vs_lqr:
+  description: "惯性系常值指向大角度机动：PD vs 平衡点线性化 LQR（仅用估计闭环）"
+  config: nominal_3u.yaml
+  section: stage5
+
+exp3_eclipse:
+  description: "完整单圈地影闭环与同初态无控对照"
+  config: nominal_3u.yaml
+  section: stage6.exp3
+
+exp4_rw_saturation:
+  description: "消旋与常值外扰下的有限幅和理想轮对照"
+  config: nominal_3u.yaml
+  section: stage6.exp4
+
+exp5_disturbance:
+  description: "未饱和窗口内多倍率外扰抑制与动量外推"
+  config: nominal_3u.yaml
+  section: stage6.exp5
+
+exp6_monte_carlo:
+  description: "转动惯量参数扰动 50 次配对蒙特卡洛（PD vs LQR）"
+  config: nominal_3u.yaml
+  section: stage7

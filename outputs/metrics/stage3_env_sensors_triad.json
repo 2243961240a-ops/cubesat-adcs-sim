@@ -1,0 +1,166 @@
+{
+  "settings": {
+    "spacecraft": {
+      "mass_kg": 3.6,
+      "dimensions_m": [
+        0.1,
+        0.1,
+        0.34
+      ],
+      "inertia_diag_kg_m2": [
+        0.038,
+        0.0365,
+        0.0065
+      ]
+    },
+    "simulation": {
+      "dt_sim_s": 0.05
+    },
+    "orbit": {
+      "earth_radius_m": 6378100.0,
+      "altitude_m": 500000.0,
+      "mu_m3_s2": 398600441800000.0,
+      "inclination_deg": 97.4,
+      "raan_deg": 0.0,
+      "initial_phase_deg": 0.0,
+      "sun_i": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "magnetic": {
+      "mu0_over_4pi": 1e-07,
+      "moment_a_m2": 7.94e+22,
+      "tilt_deg": 11.5,
+      "longitude_deg": 0.0,
+      "earth_rate_rad_s": 7.292115e-05
+    },
+    "disturbances": {
+      "residual_a_m2": [
+        0.03,
+        -0.02,
+        0.02
+      ],
+      "periodic_amplitude_n_m": 2e-07,
+      "phase_deg": 0.0,
+      "scale": 1.0
+    },
+    "sensors": {
+      "gyro": {
+        "dt_s": 0.1,
+        "seed": 301,
+        "arw_deg_sqrt_hr": 0.34,
+        "rrw_rad_s_3_2": 1e-06,
+        "initial_bias_deg_s": [
+          0.05,
+          -0.04,
+          0.06
+        ]
+      },
+      "magnetometer": {
+        "dt_s": 0.5,
+        "seed": 302,
+        "sigma_deg": 1.0
+      },
+      "sun_sensor": {
+        "dt_s": 0.5,
+        "seed": 303,
+        "sigma_deg": 0.2
+      }
+    },
+    "triad": {
+      "min_angle_deg": 5.0
+    },
+    "stage3": {
+      "fixed_rotvec_rad": [
+        0.4,
+        -0.7,
+        0.2
+      ],
+      "attitude_seed": 304,
+      "random_attitudes": 128,
+      "statistics_samples": 100000,
+      "figure_size_inches": [
+        14,
+        10
+      ]
+    }
+  },
+  "orbit": {
+    "period_s": 5676.932220793786,
+    "closure_m": 1.6846486298430818e-09,
+    "eclipse_intervals_s": [
+      [
+        1765.9,
+        3911.1000000000004
+      ]
+    ],
+    "eclipse_s": 2145.2000000000003,
+    "eclipse_fraction": 0.37788015015265486,
+    "theoretical_fraction": 0.3778811886412814
+  },
+  "field_range_uT": [
+    24.401416922256796,
+    48.72911370429955
+  ],
+  "peak_torque_n_m": {
+    "gravity": 5.775999777927154e-08,
+    "residual": 1.834927657989405e-06,
+    "periodic": 2.0000000000000002e-07,
+    "total": 1.8895242990397614e-06
+  },
+  "sensor_statistics": {
+    "samples": 100000,
+    "white_mean_rad_s": [
+      -1.822980255380163e-07,
+      -8.200802629125335e-07,
+      9.806380176257612e-07
+    ],
+    "white_std_rad_s": [
+      0.0003125249288837867,
+      0.00031378812918008906,
+      0.0003130619473089369
+    ],
+    "expected_white_std_rad_s": 0.0003127555565158032,
+    "bias_increment_var_rad2_s2": [
+      1.0018537666585495e-13,
+      9.996703728017455e-14,
+      9.969737367847774e-14
+    ],
+    "expected_bias_increment_var_rad2_s2": 9.999999999999999e-14,
+    "sun_tangent_std_deg": [
+      0.1995083761350519,
+      0.1995141223467201
+    ],
+    "sun_angle_rms_deg": 0.28214897338626943,
+    "mag_tangent_std_deg": [
+      0.9949088200311837,
+      1.0023377113723684
+    ],
+    "mag_angle_rms_deg": 1.4121427037109617
+  },
+  "noiseless_triad": {
+    "count": 132,
+    "max_error_rad": 4.996003610813203e-16
+  },
+  "samples": {
+    "gyro": 56770,
+    "magnetometer": 11354,
+    "sun": 11354,
+    "sun_none": 4291
+  },
+  "triad": {
+    "common": 11354,
+    "valid": 6869,
+    "eclipse": 4291,
+    "daylight_rejected": 194,
+    "rms_deg": 2.7585694427056464,
+    "median_deg": 1.0330079015048377,
+    "p95_deg": 5.301003249546923,
+    "max_deg": 31.90781298611437,
+    "worst_time_s": 681.5,
+    "worst_reference_acute_deg": 6.474768244686618,
+    "worst_measured_acute_deg": 7.703557329048098
+  }
+}

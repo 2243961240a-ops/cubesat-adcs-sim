@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.simulation_cache/
+*.egg-info/
+.venv/
+build/
+dist/
+outputs/cubesat-adcs-sim.zip
+*.zip
+*.pdf

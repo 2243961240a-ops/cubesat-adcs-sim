@@ -1,0 +1,284 @@
+{
+  "settings": {
+    "initial_euler_deg": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_omega_deg_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_momentum_n_m_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_raw_n_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "target_q_ib": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "duration_s": 5677.0,
+    "disturbance_scale": 1.0,
+    "recovery_threshold_deg": 0.5,
+    "recovery_hold_s": 10.0,
+    "eclipse_peak_limit_deg": 5.0,
+    "figure_size_inches": [
+      15,
+      13
+    ]
+  },
+  "sensors": {
+    "gyro": {
+      "dt_s": 0.1,
+      "seed": 301,
+      "arw_deg_sqrt_hr": 0.34,
+      "rrw_rad_s_3_2": 1e-06,
+      "initial_bias_deg_s": [
+        0.05,
+        -0.04,
+        0.06
+      ]
+    },
+    "magnetometer": {
+      "dt_s": 0.5,
+      "seed": 302,
+      "sigma_deg": 1.0
+    },
+    "sun_sensor": {
+      "dt_s": 0.5,
+      "seed": 303,
+      "sigma_deg": 0.2
+    }
+  },
+  "simulation": {
+    "dt_sim_s": 0.05
+  },
+  "control": {
+    "duration_s": 200.0,
+    "initial_euler_deg": [
+      45.0,
+      -30.0,
+      60.0
+    ],
+    "initial_omega_deg_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_momentum_n_m_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_raw_n_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "target_q_ib": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "control_dt_s": 0.1,
+    "pd": {
+      "wn_rad_s": 0.15,
+      "zeta": 0.707
+    },
+    "lqr": {
+      "q_diag": [
+        1.0,
+        1.0,
+        1.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "initial_r_diag": [
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "r_diag": [
+        2960000.0,
+        2960000.0,
+        2960000.0
+      ],
+      "pole_limit_rad_s": 1.0
+    },
+    "fairness": {
+      "protocol": "peak_actual_body_torque_l2",
+      "max_relative_gap": 0.05
+    },
+    "settling_fraction": 0.02,
+    "detail_window_s": [
+      20.0,
+      45.0
+    ],
+    "detail_band_multiple": 3.0,
+    "steady_window_s": 30.0,
+    "figure_size_inches": [
+      15,
+      13
+    ]
+  },
+  "exp1_file": "metrics/stage4_exp1_estimation.json",
+  "exp1_mekf_rmse_deg": {
+    "full": 0.18307704178786233,
+    "sunlight": 0.14573453766973463,
+    "eclipse": 0.23180382529546714,
+    "common": 0.14432951388056034
+  },
+  "eclipse_interval_s": [
+    1765.9,
+    3911.1000000000004
+  ],
+  "passive_pointing": {
+    "full": {
+      "rmse_deg": 135.34047192274656,
+      "peak_deg": 179.9998079323263
+    },
+    "sunlight": {
+      "rmse_deg": 136.80470282945714,
+      "peak_deg": 179.9993341040741
+    },
+    "eclipse": {
+      "rmse_deg": 132.8946261605543,
+      "peak_deg": 179.9998079323263
+    }
+  },
+  "methods": {
+    "PD": {
+      "pointing": {
+        "full": {
+          "rmse_deg": 0.3735697964438294,
+          "peak_deg": 0.9055288331498066
+        },
+        "sunlight": {
+          "rmse_deg": 0.2964246262222049,
+          "peak_deg": 0.8739098468379763
+        },
+        "eclipse": {
+          "rmse_deg": 0.4739740716026741,
+          "peak_deg": 0.9055288331498066
+        }
+      },
+      "estimation": {
+        "full": {
+          "rmse_deg": 0.31079695690336445,
+          "peak_deg": 1.0338855039596242
+        },
+        "sunlight": {
+          "rmse_deg": 0.18206975686173274,
+          "peak_deg": 1.0338855039596242
+        },
+        "eclipse": {
+          "rmse_deg": 0.44838871474613945,
+          "peak_deg": 1.0306371417078513
+        }
+      },
+      "delta_estimation_rmse_vs_exp1_deg": {
+        "full": 0.12771991511550213,
+        "sunlight": 0.036335219191998114,
+        "eclipse": 0.2165848894506723
+      },
+      "entry_deg": 0.3267171488057474,
+      "last_dark_deg": 0.7071292292800155,
+      "growth_deg": 0.5788116843440592,
+      "recovery_s": 11.0,
+      "pre_eclipse_3sigma_deg": [
+        0.2765828480290783,
+        0.09313920719876993,
+        0.09399811914440452
+      ],
+      "eclipse_peak_3sigma_deg": [
+        1.5523317361170546,
+        0.35891133197632563,
+        1.3623402350568372
+      ],
+      "inflation_per_axis": [
+        5.612537968926589,
+        3.8534935262049954,
+        14.493271221352241
+      ],
+      "inflation_norm": 6.2806690125313285,
+      "peak_abs_h_n_m_s": [
+        0.0010077458370994186,
+        0.0023043503376698493,
+        0.0008649288530310226
+      ],
+      "gated_s": 0.0
+    },
+    "LQR": {
+      "pointing": {
+        "full": {
+          "rmse_deg": 0.34164409386428,
+          "peak_deg": 0.9680634069388163
+        },
+        "sunlight": {
+          "rmse_deg": 0.24672716152483545,
+          "peak_deg": 0.7701008344756258
+        },
+        "eclipse": {
+          "rmse_deg": 0.45679973892630465,
+          "peak_deg": 0.9680634069388163
+        }
+      },
+      "estimation": {
+        "full": {
+          "rmse_deg": 0.3108015292189081,
+          "peak_deg": 1.033440108260706
+        },
+        "sunlight": {
+          "rmse_deg": 0.18208945129632373,
+          "peak_deg": 1.033440108260706
+        },
+        "eclipse": {
+          "rmse_deg": 0.44838393486422373,
+          "peak_deg": 1.030265816315212
+        }
+      },
+      "delta_estimation_rmse_vs_exp1_deg": {
+        "full": 0.12772448743104575,
+        "sunlight": 0.0363549136265891,
+        "eclipse": 0.2165801095687566
+      },
+      "entry_deg": 0.2196540483695126,
+      "last_dark_deg": 0.7668147091284794,
+      "growth_deg": 0.7484093585693037,
+      "recovery_s": 12.099999999999909,
+      "pre_eclipse_3sigma_deg": [
+        0.2765856000915237,
+        0.09313862888183104,
+        0.09399056051029092
+      ],
+      "eclipse_peak_3sigma_deg": [
+        1.5519078216237716,
+        0.36049469898865066,
+        1.362253084121431
+      ],
+      "inflation_per_axis": [
+        5.610949453298496,
+        3.870517564157249,
+        14.493509526121823
+      ],
+      "inflation_norm": 6.279832284433347,
+      "peak_abs_h_n_m_s": [
+        0.001002385577718922,
+        0.002303054813053805,
+        0.0008769017836996172
+      ],
+      "gated_s": 0.0
+    }
+  }
+}

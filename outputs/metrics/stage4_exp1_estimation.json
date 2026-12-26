@@ -1,0 +1,237 @@
+{
+  "settings": {
+    "stage4": {
+      "duration_s": 5677.0,
+      "initial_euler_deg": [
+        20.0,
+        -15.0,
+        30.0
+      ],
+      "initial_omega_deg_s": [
+        0.5,
+        -0.3,
+        0.8
+      ],
+      "steady_window_s": 300.0,
+      "recovery_threshold_deg": 1.0,
+      "recovery_hold_s": 10.0,
+      "bias_zoom_s": 60.0,
+      "figure_size_inches": [
+        15,
+        13
+      ],
+      "synthetic": {
+        "duration_s": 300.0,
+        "steady_window_s": 60.0,
+        "initial_error_deg": 15.0,
+        "error_axis": [
+          1.0,
+          -2.0,
+          3.0
+        ],
+        "omega_deg_s": [
+          1.0,
+          -0.6,
+          0.8
+        ],
+        "fixed_bias_deg_s": [
+          0.05,
+          -0.04,
+          0.06
+        ],
+        "magnetic_i": [
+          0.2,
+          0.5,
+          0.84
+        ],
+        "convergence_deadline_s": 10.0,
+        "attitude_limit_deg": 1.0,
+        "bias_limit_deg_s": 0.003
+      }
+    },
+    "mekf": {
+      "initial_bias_deg_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "attitude_std_deg": [
+        15.0,
+        15.0,
+        15.0
+      ],
+      "bias_std_deg_s": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "sensors": {
+      "gyro": {
+        "dt_s": 0.1,
+        "seed": 301,
+        "arw_deg_sqrt_hr": 0.34,
+        "rrw_rad_s_3_2": 1e-06,
+        "initial_bias_deg_s": [
+          0.05,
+          -0.04,
+          0.06
+        ]
+      },
+      "magnetometer": {
+        "dt_s": 0.5,
+        "seed": 302,
+        "sigma_deg": 1.0
+      },
+      "sun_sensor": {
+        "dt_s": 0.5,
+        "seed": 303,
+        "sigma_deg": 0.2
+      }
+    },
+    "simulation": {
+      "dt_sim_s": 0.05
+    },
+    "spacecraft": {
+      "mass_kg": 3.6,
+      "dimensions_m": [
+        0.1,
+        0.1,
+        0.34
+      ],
+      "inertia_diag_kg_m2": [
+        0.038,
+        0.0365,
+        0.0065
+      ]
+    },
+    "disturbances": {
+      "residual_a_m2": [
+        0.03,
+        -0.02,
+        0.02
+      ],
+      "periodic_amplitude_n_m": 2e-07,
+      "phase_deg": 0.0,
+      "scale": 1.0
+    },
+    "triad": {
+      "min_angle_deg": 5.0
+    },
+    "orbit": {
+      "earth_radius_m": 6378100.0,
+      "altitude_m": 500000.0,
+      "mu_m3_s2": 398600441800000.0,
+      "inclination_deg": 97.4,
+      "raan_deg": 0.0,
+      "initial_phase_deg": 0.0,
+      "sun_i": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "magnetic": {
+      "mu0_over_4pi": 1e-07,
+      "moment_a_m2": 7.94e+22,
+      "tilt_deg": 11.5,
+      "longitude_deg": 0.0,
+      "earth_rate_rad_s": 7.292115e-05
+    }
+  },
+  "truth_steps": 113540,
+  "gyro_samples": 56770,
+  "vector_epochs": 11355,
+  "sun_missing": 4291,
+  "daylight_triad_rejected": 205,
+  "eclipse_s": [
+    1765.9,
+    3911.1000000000004
+  ],
+  "eclipse_duration_s": 2145.2000000000003,
+  "common_samples": 6859,
+  "methods": {
+    "mekf": {
+      "samples": {
+        "full": 56771,
+        "sunlight": 35319,
+        "eclipse": 21452,
+        "common": 6859
+      },
+      "rmse_deg": {
+        "full": 0.18307704178786233,
+        "sunlight": 0.14573453766973463,
+        "eclipse": 0.23180382529546714,
+        "common": 0.14432951388056034
+      },
+      "eclipse_peak_deg": 0.5436032800230617,
+      "eclipse_growth_deg": 0.5012848735485412,
+      "recovery_s": 0.0,
+      "first_valid_after_exit_s": null,
+      "steady_bias_mean_deg_s": [
+        -0.000543446830286897,
+        -0.00015232007161358342,
+        -0.00025532999426271263
+      ],
+      "steady_bias_rmse_deg_s": [
+        0.0010879806019999522,
+        0.0005028784382367214,
+        0.0005575461714829213
+      ],
+      "attitude_3sigma_fraction": [
+        0.9992073417766113,
+        1.0,
+        0.9992249564037977
+      ],
+      "bias_3sigma_fraction": [
+        0.9957372602208874,
+        1.0,
+        1.0
+      ]
+    },
+    "gyro_only": {
+      "samples": {
+        "full": 56771,
+        "sunlight": 35319,
+        "eclipse": 21452,
+        "common": 6859
+      },
+      "rmse_deg": {
+        "full": 23.471355157708636,
+        "sunlight": 22.864316568444277,
+        "eclipse": 24.437967514630603,
+        "common": 23.06455973917513
+      },
+      "eclipse_peak_deg": 43.879786957120274,
+      "eclipse_growth_deg": 6.2956569883995,
+      "recovery_s": null,
+      "first_valid_after_exit_s": null,
+      "steady_bias_mean_deg_s": null,
+      "steady_bias_rmse_deg_s": null,
+      "attitude_3sigma_fraction": null,
+      "bias_3sigma_fraction": null
+    },
+    "triad": {
+      "samples": {
+        "full": 6859,
+        "sunlight": 6859,
+        "eclipse": 0,
+        "common": 6859
+      },
+      "rmse_deg": {
+        "full": 2.759819953731077,
+        "sunlight": 2.759819953731077,
+        "eclipse": null,
+        "common": 2.759819953731077
+      },
+      "eclipse_peak_deg": null,
+      "eclipse_growth_deg": null,
+      "recovery_s": null,
+      "first_valid_after_exit_s": 0.3999999999996362,
+      "steady_bias_mean_deg_s": null,
+      "steady_bias_rmse_deg_s": null,
+      "attitude_3sigma_fraction": null,
+      "bias_3sigma_fraction": null
+    }
+  }
+}
