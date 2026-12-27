@@ -26,7 +26,10 @@
 | Exp-1 估计对比 | 共同有效 6859 拍估计 RMSE | MEKF 0.14433 ，纯陀螺 23.0646 ，TRIAD 2.75982 | ° | [JSON](outputs/metrics/stage4_exp1_estimation.json) |
 | Exp-2 标称机动 | 2% 调节时间 / 最大回升 | PD 38.4 / 2.64044 ，LQR 28.4 / 0.505578 | s / ° | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
 | Exp-2 标称机动 | 实际力矩平方积分 | PD 1.55289e-06 ，LQR 1.16339e-06 | N²·m²·s | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
-| **Exp-7 等价性验证** | 逐轴对齐 PD vs 标称 LQR 调节时间 | **两者均为 28.40** （代数等价，轨迹重合属必然结果） | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的调节时间 | 26.90 / 28.40 | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的最大回升 | 0.45816 / 0.50558 | ° | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的实际力矩平方积分 | 1.36876e-06 / 1.16339e-06 | N²·m²·s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 逐轴等价性 | 逐轴对齐 PD / LQR 的调节时间 | 28.40 / 28.40 | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
 | Exp-3 整圈地影 | 地影指向 RMSE / 出影恢复 | PD 0.473974 / 11 ，LQR 0.4568 / 12.1 | ° / s | [JSON](outputs/metrics/stage6_exp3_eclipse.json) |
 | Exp-4 飞轮饱和 | 场景 A / B 首次触顶 | 4.9 / 570 | s | [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) |
 | Exp-4 飞轮饱和 | 场景 A 触顶后指向 RMSE | 有限轮 99.6068 ，理想轮 14.3293 | ° | [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) |
@@ -37,7 +40,11 @@
 | Exp-6 蒙特卡洛 | 调节时间均值 ± 样本标准差（最大值） | PD 38.307 ± 4.60392（43.55），LQR 31.924 ± 6.29449（48.8） | s | [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) |
 | Exp-6 蒙特卡洛 | 最大回升 P95 / 稳态 RMSE P95 | PD 4.41852 / 0.229357 ，LQR 0.686217 / 0.242537 | ° | [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) |
 
-> **口径统一与等价性说明（Exp-7）**：Exp-2、Exp-3、Exp-5 与 Exp-6 均对比「统一整定 PD（三轴同 $\omega_n=0.15$ rad/s、 $\zeta=0.707$ ）」与「逐轴整定 LQR（对角权重按惯量自然形成逐轴带宽与阻尼）」。Exp-7 对对角惯量与对角 $Q$ 、 $R$ 做了**代数等价性验证**：此时 LQR 反馈增益与逐轴整定 PD 代数相等（ $K_p=2K_\theta$ 、 $K_d=K_\omega$ ），闭环轨迹在浮点精度内重合属必然结果（浮点舍入残差不再作为实验发现强调）。因此，上述各组中出现的调节时间与回升差异应归结为**统一整定 vs 逐轴整定**的区别，而非控制律结构本身；在 Exp-6 惯量扰动下，逐轴整定（LQR）虽然平均调节时间更短（31.924 s vs 38.307 s）、最大回升更小，但其调节时间最大值（48.8 s）与样本标准差（6.29449 s）均大于统一整定（PD，43.55 s、4.60392 s），尾部风险更高。
+**调节时间的差异从何而来？** 在本项目的对角标称惯量和解耦反馈条件下，LQR 与逐轴四元数 PD 代数等价。原标称方案的性能差异主要来自反馈增益整定。在相同的四元数反馈变量下，取 $K_p=2K_\theta$ 和 $K_d=K_\omega$ 即可复现标称 LQR。理想二阶系统在阻尼比 0.707 时的阶跃超调约为 4.3%，超过 2% 调节带。飞轮的 0.15 s 一阶滞后又会增加相位滞后，回升越界会推迟最终进带时刻。
+
+**只调阻尼比的结果**　保持三轴自然频率为 0.15 rad/s，把统一 PD 阻尼比从 0.707 调至 0.80，标称调节时间从 38.40 s 降至 26.90 s，与 LQR 的实际峰值力矩偏差为 0.3358%，满足 5% 门限。标称种子下，重调 PD 的调节时间和最大回升均小于 LQR。另取五组传感器种子并固定标称惯量，重调 PD 五组都更快，LQR 五组的最大回升都更小。标称种子和这五组配对中，LQR 的实际力矩平方积分均低于重调 PD。 [参数权衡扫描与配对结果](docs/exp7_fair_tuning_principles.md)
+
+**惯量扰动下的配对结果**　按 Exp-6 的 50 组样本逐对比较，原统一 PD 与 LQR 的胜场分别为调节时间 **9 比 41**、最大回升 **0 比 50**、末 30 s 指向 RMSE **33 比 17**。三项均以较小值为胜，无平局。该批 PD 的阻尼比为 0.707，重调后在惯量扰动下的鲁棒性需另行验证。 [逐样本记录](outputs/metrics/stage7_exp6_monte_carlo.json)
 
 > **实验前提诚实标注**：
 > 1. Exp-1 的 `0.14433°`（约 `0.144°`）是在**滤波器噪声参数与仿真配置一致、参考磁场无模型误差的理想条件**下测得的；
@@ -82,7 +89,7 @@ python scripts/exp7_fair_tuning.py
 | Exp-4 | 反作用轮饱和双场景（消旋 / 常值外扰） | `scripts/stage6_exp4_rw_saturation.py` | [图](outputs/figures/stage6_exp4_rw_saturation.png) · [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) | [文档](docs/stage6_special_experiments_principles.md) |
 | Exp-5 | 外扰倍率（1× / 5× / 10×）与动量斜率 | `scripts/stage6_exp5_disturbance.py` | [图](outputs/figures/stage6_exp5_disturbance.png) · [JSON](outputs/metrics/stage6_exp5_disturbance.json) | [文档](docs/stage6_special_experiments_principles.md) |
 | Exp-6 | 满惯量张量配对蒙特卡洛（50 组有效） | `scripts/stage7_exp6_monte_carlo.py` | [包络](outputs/exp6_monte_carlo_envelope.png) · [分布](outputs/exp6_metrics_distribution.png) · [JSON](outputs/metrics/stage7_exp6_monte_carlo.json) | [报告](docs/final_report.md) |
-| Exp-7 | 等价性验证（逐轴对齐 PD vs LQR）与 5×5 参数权衡扫描 | `scripts/exp7_fair_tuning.py` | [图](outputs/exp7_fair_tuning_frontier.png) · [JSON](outputs/metrics/exp7_fair_tuning.json) | [文档](docs/exp7_fair_tuning_principles.md) |
+| Exp-7 | 逐轴等价性验证、原 5 + 5 独立扫描、8 点阻尼比对照、统一 PD 5×5 网格与 5 组多种子配对 | `scripts/exp7_fair_tuning.py` | [图](outputs/exp7_fair_tuning_frontier.png) · [JSON](outputs/metrics/exp7_fair_tuning.json) | [文档](docs/exp7_fair_tuning_principles.md) |
 
 ### 基础验证脚本
 
@@ -110,6 +117,8 @@ python scripts/exp7_fair_tuning.py
 2. **简化环境与外扰模型**：采用圆轨道、圆柱地影与低阶倾斜偶极子地磁；除重力梯度与剩磁外，其余非保守外扰仅以轨频等效周期项近似，无独立的气动与太阳光压物理模型。
 3. **目标姿态与执行器模型**：目标姿态为惯性系常值四元数，无轨道系对地（LVLH）指向跟踪，也无磁力矩器卸载闭环；未建模电机功耗、热约束与结构柔性模态；Exp-5 卸载周期仅作局部线性外推；Exp-4 理想轮仅用于对照所需角动量容量。
 4. **控制与蒙特卡洛边界**：Exp-7 的代数等价性限于对角惯量与对角 $Q$ 、 $R$ （未覆盖强交叉耦合增益）；Exp-6 仅扰动惯量张量（样本间另重抽传感器随机种子），未扰动初始姿态、目标姿态与传感器噪声统计参数，且软件仿真不可替代飞行鉴定。
+5. **高速消旋首拍**　Exp-4 场景 A 从高速翻滚开始。首拍（ $t=0$ ）估计角速度初始化为零，第一个 0.1 s 控制周期缺少陀螺实测反馈。首次读数在 0.05 s 中点采样，至 0.1 s 才参与预测和控制。
+6. **调节时间判据**　2% 调节时间要求进带后一直保持到仿真结束。噪声使误差在带边短暂越界时，计时点会推迟到最后一次越界之后，个别种子或扰动样本的调节时间因此会跃升。
 
 ## 开源许可与参考边界
 

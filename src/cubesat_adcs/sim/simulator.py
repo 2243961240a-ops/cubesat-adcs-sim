@@ -76,6 +76,7 @@ class Simulator:
                           np.asarray(c["initial_momentum_n_m_s"]))
         actuator = wheel.output(truth.h_w, c["initial_raw_n_m"])
         trace = {key: np.empty((n+1, 3)) for key in ("omega", "actual", "rpm", "command")}
+        trace["q_ib"] = np.empty((n+1, 4))
         trace.update(t=t, sun_valid=lit, estimate_t=t[::stride], h_w=np.empty((n+1, 3)),
                      estimation_xyz=np.empty((n//stride+1, 3)), sigma=np.empty((n//stride+1, 3)),
                      angle=np.empty(n+1), gate=np.empty((n+1, 3), dtype=bool),
@@ -106,6 +107,7 @@ class Simulator:
                 if i < n:
                     command = self.controller.compute(estimate, target)
             trace["angle"][i] = error_angle(truth.q_ib, target)
+            trace["q_ib"][i] = truth.q_ib
             trace["omega"][i] = truth.omega_b
             trace["h_w"][i] = truth.h_w
             trace["actual"][i] = -actuator.tau_w_actual
@@ -116,4 +118,5 @@ class Simulator:
                 external = torques_b(t[i], pos[i], field[i], r, cfg, scale, inertia=j)["total"] + constant
                 truth, actuator = propagate(truth, dt, j, tau_d=external, wheel=wheel,
                                             body_command=command, raw=actuator.tau_w_raw)
+        trace["q_ib"].setflags(write=False)
         return trace

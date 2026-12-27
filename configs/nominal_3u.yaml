@@ -196,4 +196,11 @@ exp7:
   pd_wn_rad_s: [0.10, 0.13, 0.15, 0.18, 0.22]
   pd_zeta: 0.707
   lqr_r: [1.2e+6, 2.0e+6, 2.96e+6, 5.0e+6, 9.0e+6]
-  figure_size_inches: [14, 7]
+  # 阻尼比对照与配对实验的自然频率均取 stage5.pd.wn_rad_s。
+  pd_damping_sweep: [0.707, 0.75, 0.76, 0.78, 0.80, 0.82, 0.85, 0.90]
+  pd_grid_wn_rad_s: [0.10, 0.13, 0.15, 0.18, 0.22]
+  pd_grid_zeta: [0.707, 0.76, 0.80, 0.85, 0.90]
+  multiseed:
+    exp6_seed_count: 5
+    retuned_zeta: 0.80
+  figure_size_inches: [16, 8.5]

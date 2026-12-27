@@ -8,7 +8,10 @@ import pytest
 from cubesat_adcs.config import load_config
 from cubesat_adcs.controllers.lqr import LQRController
 from cubesat_adcs.controllers.pd import PDController, equivalent_tuning
+from cubesat_adcs.math_utils.quaternion import error_angle, exp_map
+from cubesat_adcs.sim.simulator import Simulator
 from cubesat_adcs.types import EstimatorState, TrueState
+from scripts.exp7_fair_tuning import COST, max_attitude_angle_deg, nondominated
 
 
 @pytest.fixture
@@ -56,3 +59,33 @@ def test_equivalent_feedback(cfg):
     coupled[0, 1] = coupled[0, 0]
     with pytest.raises(ValueError):
         equivalent_tuning(j, coupled)
+
+
+def test_true_quaternion_log(cfg):
+    target = exp_map([0.1, -0.3, 0.2])
+    dt = cfg["simulation"]["dt_sim_s"]
+    case = dict(duration_s=10*dt, target_q_ib=target)
+    trace = Simulator(cfg, PDController(cfg), case).run()
+    q = trace["q_ib"]
+    assert q.shape == (11, 4)
+    assert not q.flags.writeable
+    np.testing.assert_allclose(np.linalg.norm(q, axis=1), 1., rtol=0, atol=1e-14)
+    np.testing.assert_allclose([error_angle(v, target) for v in q], trace["angle"], atol=1e-14)
+
+
+def test_quaternion_gap():
+    x, y = exp_map([np.pi/2, 0., 0.]), exp_map([0., np.pi/2, 0.])
+    assert max_attitude_angle_deg([x, y], [-x, -y]) == pytest.approx(0., abs=1e-12)
+    # 绕两条正交轴各转 90°，相对转角为 120°。
+    assert max_attitude_angle_deg([x, x], [x, -y]) == pytest.approx(120.)
+    with pytest.raises(ValueError):
+        max_attitude_angle_deg([x], [x, y])
+
+
+def test_sample_nondominance():
+    # 同时间取低代价，同代价取更快，两个目标均相同则保留所有并列参数。
+    pairs = [(3, 1), (1, 4), (1, 3), (2, 2), (3, 2), (2, 2), (4, 5), (None, 0)]
+    rows = [{"index": i, "settling_time_s": t, COST: c} for i, (t, c) in enumerate(pairs)]
+    assert nondominated([]) == []
+    assert nondominated(rows[:1]) == rows[:1]
+    assert [v["index"] for v in nondominated(rows)] == [2, 3, 5, 0]
