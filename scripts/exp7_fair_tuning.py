@@ -22,7 +22,24 @@ from scripts.stage5_exp2_pd_vs_lqr import fairness, pairs_json, summarize
 
 
 COST = "actual_torque_squared_integral_n2_m2_s"
-SCORES = ("settling_time_s", "overshoot_deg", "steady_rmse_deg", "peak_actual_n_m", COST)
+SCORES = ("first_entry_s", "settling_time_s", "overshoot_deg", "itae_deg_s",
+          "steady_rmse_deg", "peak_actual_n_m", COST)
+
+
+def extra_metrics(trace, metrics):
+    """补充对阈值不敏感的 ITAE 以及进带后峰值距 2% 误差带上界的真实余量。"""
+    t = np.asarray(trace["t"], dtype=float)
+    angle_deg = np.rad2deg(np.asarray(trace["angle"], dtype=float))
+    integrand = t * angle_deg
+    itae = float(np.sum(0.5 * (integrand[:-1] + integrand[1:]) * np.diff(t)))
+    first = metrics["first_entry_s"]
+    if first is None:
+        peak, margin = None, None
+    else:
+        tail = angle_deg[t >= first - 1e-12]
+        peak = float(np.max(tail))
+        margin = float(metrics["band_deg"] - peak)
+    return dict(metrics, post_entry_peak_deg=peak, band_margin_deg=margin, itae_deg_s=itae)
 
 
 def max_attitude_angle_deg(first, second):
@@ -84,7 +101,8 @@ def multiseed(cfg):
             case["stage5"]["pd"]["zeta"] = (settings["retuned_zeta"] if name == "retuned_pd"
                                              else cfg["stage5"]["pd"]["zeta"])
             ctrl = LQRController(case) if name == "lqr" else PDController(case)
-            row[name] = summarize(case, Simulator(case, ctrl).run())
+            trace = Simulator(case, ctrl).run()
+            row[name] = extra_metrics(trace, summarize(case, trace))
         row["fairness"] = {k: peak_check(row[k], row["lqr"], cfg["stage5"]["fairness"])
                            for k in ("pd", "retuned_pd")}
         rows.append(row)
@@ -134,7 +152,7 @@ def experiment(cfg):
                 traces["pd"] = trace
             if damping == retuned:
                 traces["retuned_pd"] = trace
-        metrics = summarize(case, trace)
+        metrics = extra_metrics(trace, summarize(case, trace))
         print(kind, value, damping, metrics["settling_time_s"], metrics[COST],
               flush=True)
         return dict(design=design, **metrics)
@@ -158,8 +176,16 @@ def experiment(cfg):
                        command_n_m=gap("command"), actual_n_m=gap("actual"), h_w_n_m_s=gap("h_w"))
     differences["attitude_quaternion_angle_deg"] = max_attitude_angle_deg(
         traces["aligned"]["q_ib"], traces["lqr"]["q_ib"])
+    combined = ([dict(row, controller="pd_grid") for row in grid]
+                + [dict(row, controller="lqr") for row in lqr])
+    joint_nd = nondominated(combined)
     result = dict(damping_sweep=sweep, pd_grid=grid, multiseed=multiseed(cfg),
-                  nondominated=dict(pd_grid=nondominated(grid), lqr=nondominated(lqr)),
+                  nondominated=dict(
+                      pd_grid=nondominated(grid),
+                      lqr=nondominated(lqr),
+                      joint=joint_nd,
+                      note="pd_grid 与 lqr 为各自组内筛选；joint 为 25 个 PD 网格点与 5 个 LQR 扫描点合并（共 30 点）后的联合样本非支配集",
+                  ),
                   stage5=c, simulation=cfg["simulation"], exp7=scan,
                   seeds={k: v["seed"] for k, v in cfg["sensors"].items()},
                   inertia_kg_m2=j.tolist(), wheel_bandwidth_rad_s=1/cfg["reaction_wheel"]["first_order_time_const_s"],
@@ -202,11 +228,13 @@ def render(cfg, result, traces, path):
         front.plot(*points(result["pd"]), "o-", color=blue, lw=1.6, ms=6,
                    label=f"统一 PD   ζ = {z0:g}")
         front.plot(*points(result["lqr"]), "s-", color=orange, lw=1.8, ms=6, label="LQR 权重扫描")
-        for name, color, marker, title in (("pd_grid", green, "o", "PD 网格"),
-                                           ("lqr", orange, "s", "LQR")):
-            front.scatter(*points(result["nondominated"][name]), s=135, facecolors="none",
+        joint_pd = [r for r in result["nondominated"]["joint"] if r["controller"] == "pd_grid"]
+        joint_lqr = [r for r in result["nondominated"]["joint"] if r["controller"] == "lqr"]
+        for rows, color, marker, title in ((joint_pd, green, "o", f"联合非支配点（PD，{len(joint_pd)}）"),
+                                           (joint_lqr, orange, "s", f"联合非支配点（LQR，{len(joint_lqr)}）")):
+            front.scatter(*points(rows), s=135, facecolors="none",
                           edgecolors=color, marker=marker, linewidths=1.5,
-                          label=title+"样本非支配点", zorder=4)
+                          label=title, zorder=4)
         front.scatter(*points([adjusted]), s=235, marker="*", color=green, edgecolors="white",
                       label=f"重调 PD   $ω_n$ = {w0:g}，ζ = {z1:.2f}", zorder=6)
         front.scatter(*points([aligned]), s=290, marker="o", facecolors="none", edgecolors=purple,

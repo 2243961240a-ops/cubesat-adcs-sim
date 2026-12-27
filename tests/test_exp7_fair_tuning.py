@@ -11,7 +11,7 @@ from cubesat_adcs.controllers.pd import PDController, equivalent_tuning
 from cubesat_adcs.math_utils.quaternion import error_angle, exp_map
 from cubesat_adcs.sim.simulator import Simulator
 from cubesat_adcs.types import EstimatorState, TrueState
-from scripts.exp7_fair_tuning import COST, max_attitude_angle_deg, nondominated
+from scripts.exp7_fair_tuning import COST, extra_metrics, max_attitude_angle_deg, nondominated
 
 
 @pytest.fixture
@@ -89,3 +89,21 @@ def test_sample_nondominance():
     assert nondominated([]) == []
     assert nondominated(rows[:1]) == rows[:1]
     assert [v["index"] for v in nondominated(rows)] == [2, 3, 5, 0]
+
+
+def test_extra_metrics_band_margin_and_itae():
+    t = np.array([0., 1., 2., 3.])
+    # 误差角依次为 10°, 1°, 1.5°, 0.5°；2% 带取 2.0°，首次进带 t=1.0，进带后峰值 1.5°，余量 +0.5°。
+    trace = {"t": t, "angle": np.deg2rad([10., 1., 1.5, 0.5])}
+    out = extra_metrics(trace, {"first_entry_s": 1.0, "band_deg": 2.0})
+    assert out["post_entry_peak_deg"] == pytest.approx(1.5)
+    assert out["band_margin_deg"] == pytest.approx(0.5)
+    # 梯形积分 t*e(t): [0, 1, 3, 1.5] -> 0.5*(0+1)+0.5*(1+3)+0.5*(3+1.5) = 0.5+2.0+2.25 = 4.75
+    assert out["itae_deg_s"] == pytest.approx(4.75)
+    # 进带后越界情形：峰值 2.6° > 2.0°，余量为负值 -0.6°。
+    trace_over = {"t": t, "angle": np.deg2rad([10., 1., 2.6, 0.5])}
+    out_over = extra_metrics(trace_over, {"first_entry_s": 1.0, "band_deg": 2.0})
+    assert out_over["band_margin_deg"] == pytest.approx(-0.6)
+    # 未进带情形返回 None。
+    out_none = extra_metrics(trace, {"first_entry_s": None, "band_deg": 2.0})
+    assert out_none["post_entry_peak_deg"] is None and out_none["band_margin_deg"] is None

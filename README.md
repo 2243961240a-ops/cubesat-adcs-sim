@@ -26,9 +26,9 @@
 | Exp-1 估计对比 | 共同有效 6859 拍估计 RMSE | MEKF 0.14433 ，纯陀螺 23.0646 ，TRIAD 2.75982 | ° | [JSON](outputs/metrics/stage4_exp1_estimation.json) |
 | Exp-2 标称机动 | 2% 调节时间 / 最大回升 | PD 38.4 / 2.64044 ，LQR 28.4 / 0.505578 | s / ° | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
 | Exp-2 标称机动 | 实际力矩平方积分 | PD 1.55289e-06 ，LQR 1.16339e-06 | N²·m²·s | [JSON](outputs/metrics/stage5_exp2_pd_vs_lqr.json) |
-| Exp-7 标称种子 | 重调 PD / LQR 的调节时间 | 26.90 / 28.40 | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
-| Exp-7 标称种子 | 重调 PD / LQR 的最大回升 | 0.45816 / 0.50558 | ° | [JSON](outputs/metrics/exp7_fair_tuning.json) |
-| Exp-7 标称种子 | 重调 PD / LQR 的实际力矩平方积分 | 1.36876e-06 / 1.16339e-06 | N²·m²·s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的调节时间与首次进带 | 26.90 / 28.40 （均等于首次进带） | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的实际力矩平方积分 | 1.36876e-06 / 1.16339e-06 （PD 高 17.65%） | N²·m²·s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
+| Exp-7 标称种子 | 重调 PD / LQR 的最大回升 / ITAE | 0.45816° / 0.50558° ；12581.2 / 11614.2 °·s | ° / °·s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
 | Exp-7 逐轴等价性 | 逐轴对齐 PD / LQR 的调节时间 | 28.40 / 28.40 | s | [JSON](outputs/metrics/exp7_fair_tuning.json) |
 | Exp-3 整圈地影 | 地影指向 RMSE / 出影恢复 | PD 0.473974 / 11 ，LQR 0.4568 / 12.1 | ° / s | [JSON](outputs/metrics/stage6_exp3_eclipse.json) |
 | Exp-4 飞轮饱和 | 场景 A / B 首次触顶 | 4.9 / 570 | s | [JSON](outputs/metrics/stage6_exp4_rw_saturation.json) |
@@ -42,7 +42,7 @@
 
 **调节时间的差异从何而来？** 在本项目的对角标称惯量和解耦反馈条件下，LQR 与逐轴四元数 PD 代数等价。原标称方案的性能差异主要来自反馈增益整定。在相同的四元数反馈变量下，取 $K_p=2K_\theta$ 和 $K_d=K_\omega$ 即可复现标称 LQR。理想二阶系统在阻尼比 0.707 时的阶跃超调约为 4.3%，超过 2% 调节带。飞轮的 0.15 s 一阶滞后又会增加相位滞后，回升越界会推迟最终进带时刻。
 
-**只调阻尼比的结果**　保持三轴自然频率为 0.15 rad/s，把统一 PD 阻尼比从 0.707 调至 0.80，标称调节时间从 38.40 s 降至 26.90 s，与 LQR 的实际峰值力矩偏差为 0.3358%，满足 5% 门限。标称种子下，重调 PD 的调节时间和最大回升均小于 LQR。另取五组传感器种子并固定标称惯量，重调 PD 五组都更快，LQR 五组的最大回升都更小。标称种子和这五组配对中，LQR 的实际力矩平方积分均低于重调 PD。 [参数权衡扫描与配对结果](docs/exp7_fair_tuning_principles.md)
+**只调阻尼比的工程折中**　保持三轴自然频率为 0.15 rad/s，把统一 PD 阻尼比从 0.707 调至 0.80（需说明该值基于标称扫描选定，存在选择偏差），标称调节时间从 38.40 s 降至 26.90 s（比 LQR 快 1.50 s，峰值偏差 0.3358%，满足 5% 门限），但同时实际力矩平方积分比标称 LQR 高 **17.65%**、连续误差积分 ITAE 也高于 LQR（12581.2 vs 11614.2 °·s）。在另外 5 组独立传感器种子（标称惯量）上，重调 PD 全部未二次越界（最大回升 0.62°–0.97°，远低于 1.75° 误差带），按连续的首次进带时间比均快于 LQR（25.45–26.50 s vs 27.95–28.50 s；剔除第 2 组 LQR 因带边轻微越界 0.12° 导致的 41.20 s 异常值后，其余 4 组调节时间为 25.95–26.50 s vs 27.95–28.50 s），而标称 LQR 在全部 5 组的实际力矩平方积分（0 比 5）与最大回升（0 比 5）以及 4/5 组的 ITAE 上更低。可见两者是**响应速度与力矩/积分代价之间的折中，而非一方全面更优**。合并 PD 25 点与 LQR 5 点（共 30 点）后的联合样本非支配集包含 11 个 PD 点与 3 个 LQR 点（2 个 LQR 点被 PD 严格支配）。 [参数权衡扫描与配对结果](docs/exp7_fair_tuning_principles.md)
 
 **惯量扰动下的配对结果**　按 Exp-6 的 50 组样本逐对比较，原统一 PD 与 LQR 的胜场分别为调节时间 **9 比 41**、最大回升 **0 比 50**、末 30 s 指向 RMSE **33 比 17**。三项均以较小值为胜，无平局。该批 PD 的阻尼比为 0.707，重调后在惯量扰动下的鲁棒性需另行验证。 [逐样本记录](outputs/metrics/stage7_exp6_monte_carlo.json)
 
